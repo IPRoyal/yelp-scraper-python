@@ -1,0 +1,2 @@
+# Only for --browser (headless Chromium). After installing: playwright install chromium
+playwright==1.66.0

@@ -1,0 +1,26 @@
+name: live check
+
+# Run by hand from the Actions tab. Needs two repository or organization
+# secrets: IPROYAL_USERNAME and IPROYAL_PASSWORD. It loads one Yelp search
+# page and one business page with each fetcher; read Yelp's Terms of Service
+# before running it.
+on:
+  workflow_dispatch:
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt -r requirements-browser.txt
+      - name: Install Chromium
+        run: python -m playwright install --with-deps chromium
+      - name: Check city targeting, sticky sessions and both parsers through IPRoyal
+        env:
+          IPROYAL_USERNAME: ${{ secrets.IPROYAL_USERNAME }}
+          IPROYAL_PASSWORD: ${{ secrets.IPROYAL_PASSWORD }}
+        run: python scripts/live_check.py
